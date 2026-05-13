@@ -7,7 +7,8 @@ process VCF_MERGE {
 
     output:
     path ("merged.vcf.gz"), emit: vcf_merged_ch
-
+    
+    script:
     """
     if [[ ${count} > 1 ]]
     then

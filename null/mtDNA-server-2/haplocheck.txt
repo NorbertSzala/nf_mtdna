@@ -1,0 +1,4 @@
+"Sample"	"Contamination Status"	"Contamination Level"	"Distance"	"Sample Coverage"
+"converted_fastq_to_bam.bam"	"NO"	"ND"	"0"	"7700"
+"mt_from_converted.bam"	"NO"	"ND"	"19"	"9241"
+"original_fastq.bam"	"YES"	"0.011"	"4"	"15907"

@@ -6,16 +6,18 @@ nextflow.enable.dsl = 2
 
 process FASTQ_TO_BAM {
     
-    tag "$meta.id"
+    tag { meta.id }
 
-    publishDir "${params.out_dir}/bam_from_fastq/${meta.id}", mode: "copy"
+    publishDir "${params.out_dir}/bam_from_fastq/", mode: "copy", pattern: "*.bam*"
 
     input:
     tuple val(meta), path(reads)
 
+    // output:
+    // tuple val(meta), path("*.bam"), path("*.bam.bai"), emit: bam
+
     output:
     tuple val(meta), path("${meta.id}.bam"), path("${meta.id}.bam.bai"), emit: bam
-
 
     script:
     """
@@ -29,6 +31,7 @@ process FASTQ_TO_BAM {
 
     bwa mem \\
         -t ${task.cpus} \\
+        -R "@RG\\tID:${meta.id}\\tSM:${meta.id}\\tPL:ILLUMINA\\tLB:${meta.id}\\tPU:${meta.id}" \\
         ${params.giab38} \\
         ${reads[0]} \\
         ${reads[1]} \\

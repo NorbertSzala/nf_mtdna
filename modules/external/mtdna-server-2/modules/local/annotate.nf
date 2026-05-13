@@ -10,6 +10,7 @@ process ANNOTATE {
     output:
     path ("${variants_ch.baseName}.annotated.txt"), emit: variants_ann_ch
 
+    script:
     """
     java -jar /opt/mutserve/mutserve.jar \
         annotate \

@@ -7,6 +7,7 @@ process SUBSAMPLING {
     output:
     path "${bam_file}", includeInputs: true, emit: subsampled_bam_ch
     
+    script:
     """
     # calculate mean coverage
     samtools coverage ${bam_file} > samtools_coverage_${bam_file.baseName}.txt

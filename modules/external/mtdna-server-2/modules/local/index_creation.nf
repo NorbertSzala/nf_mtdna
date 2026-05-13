@@ -1,16 +1,26 @@
 process INDEX_CREATION {
+
+	tag "index creation"
+
 	input:
 	path reference
-	val mtdna_tag
+	val mtdna_tag_file
 
 	output:
-	path "ref*.{dict,fai}", emit: fasta_index_ch
+	tuple path("ref.fasta.fai"), path("ref.dict"), emit: fasta_index_ch
 	path "ref.fasta", emit: ref_ch
 
-	"""
-	sed -e "s/^>.*/>$mtdna_tag/" $reference > ref.fasta
+    script:
+    """
+    set -euo pipefail
+
+    mtdna_tag=\$(awk 'NR==1 {print \$1}' ${mtdna_tag_file} | tr -d '\\r\\n')
+
+    sed "s|^>.*|>\${mtdna_tag}|" ${reference} > ref.fasta
+
     samtools faidx ref.fasta
-    	samtools dict ref.fasta \
-	    -o ref.dict
-	"""
+
+    samtools dict ref.fasta \\
+        -o ref.dict
+    """
 }

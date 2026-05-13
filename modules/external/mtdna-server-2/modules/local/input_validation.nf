@@ -14,6 +14,7 @@ process INPUT_VALIDATION {
     path("contig.txt"), emit: contig_ch
     path("*.bam"), includeInputs: true, emit: validated_files
 
+    script:
     """
     set +e   
     csvtk concat \

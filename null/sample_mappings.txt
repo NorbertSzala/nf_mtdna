@@ -1,0 +1,4 @@
+Sample	Filename
+314124RS_fq	converted_fastq_to_bam.bam
+tomt	mt_from_converted.bam
+original_fastq	original_fastq.bam

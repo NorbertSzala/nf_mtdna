@@ -5,15 +5,15 @@ nextflow.enable.dsl = 2
 
 process BAM_TO_FASTQ {
     
-    tag "$meta.id"
+    tag { meta.id }
 
-    publishDir "${params.out_dir}/fastq_from_bam/${meta.id}", mode: "copy"
+    publishDir "${params.out_dir}/fastq_from_bam", mode: "copy", pattern: "*_R*.fastq"
 
     input:
     tuple val(meta), path(bam), path(bai)
 
     output:
-    tuple val(meta), path ("${meta.id}_R*.fastq"), emit: reads
+    tuple val(meta), path ("*_R*.fastq"), emit: reads
 
     script:
     """

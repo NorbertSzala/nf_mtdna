@@ -3,12 +3,12 @@
 nextflow.enable.dsl = 2
 
 process PREPARE_MTDNASERVER_INPUT {
-    tag "$meta.id"
+    tag { meta.id }
 
     publishDir "${params.out_dir}/mtdnaserver/input", mode: "copy"
 
     input:
-    tuple val(meta), path(bam), path(bai)
+    tuple val(meta), path(bam, name: "input.bam"), path(bai, name: "input.bam.bai")
 
     output:
     path("${meta.id}.bam"), emit: bam
@@ -17,7 +17,8 @@ process PREPARE_MTDNASERVER_INPUT {
     """
     set -euo pipefail
 
-    cp -L ${bam} ${meta.id}.bam
-    cp -L ${bam} ${meta.id}.bam.bai
+
+    cp -L input.bam ${meta.id}.bam
+    cp -L input.bam.bai ${meta.id}.bam.bai
     """
 }

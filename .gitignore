@@ -1,6 +1,11 @@
-work/*
-.nextflow*
-
+work/
+output/
+.nextflow/
+.nextflow.log*
+timeline.html
+report.html
+trace.txt
+dag.html
 
 *hsd
 *bam
@@ -13,6 +18,9 @@ work/*
 *fastq
 *fasta
 *fq
+*.fastq.gz
+*.fq.gz
+*vcf
 *fa
 *css
 *js

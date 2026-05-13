@@ -8,6 +8,7 @@ process QUALITY_CONTROL {
     output:
 	path "*.html"
 
+    script:
 	"""
 	multiqc . --filename index.html
 	"""

@@ -3,6 +3,7 @@
 nextflow.enable.dsl = 2
 
 
+// ---------------------------------------------------------------------
 
 // include { MITOANALYZER } from './modules/mt/mitoAnalyzer'
 include { MITOPORE } from './modules/mt/mitopore'
@@ -10,6 +11,10 @@ include { PREPARE_MTDNASERVER_INPUT } from './modules/helpers/prepare_mtdnaserve
 include { MTDNA_SERVER_2 } from './modules/external/mtdna-server-2/workflows/mtdna_server_2_embedded'
 include { BAM_TO_FASTQ } from './modules/helpers/bam_to_fastq'
 include { FASTQ_TO_BAM } from './modules/helpers/fastq_to_bam'
+include {ENSURE_BAM_INDEX} from './modules/helpers/ensure_bam_index'
+
+// ---------------------------------------------------------------------
+
 
 // check if given files exist
 def requireFile(path, sample, label) {
@@ -43,7 +48,14 @@ workflow {
     // read input .fastq pairs
     reads_ch = input_ch
         .filter {row -> row.input_type?.trim()?.toLowerCase() in ['fastq', 'fq'] } //if input type in samplesheets is fastq, pass
-        .map {row -> tuple( 
+        .map {row ->
+
+        if (row.fastq_1 == row.fastq_2) {
+            error "FASTQ R1 and R2 are identical for sample ${row.sample}: ${row.fastq_1}"
+        }
+
+        tuple( 
+
             [id: row.sample],
             [
                 requireFile(row.fastq_1, row.sample, 'FASTQ R1'),
@@ -65,7 +77,18 @@ workflow {
             )
         }
 
+    // TODO: first check what tools serve cram
+    // cram_ch = input_ch
+    //     .filter { row -> row.input_type?.trim()?.toLoweCase() == 'cram' }
+    //     .map {row ->
+    //         def crai_from_cram = row.crai ? row.crai : "${row.cram}.crai"
 
+    //         tuple(
+    //             [id: row.sample],
+    //             requireFile(row.cram, row.sample, 'CRAM'),
+    //             requireFile(crai_from_cram, row.sample, 'CRAI')
+    //         )
+    //     }
 
     // Convert missing formats
     converted_reads_ch = BAM_TO_FASTQ(bam_ch)

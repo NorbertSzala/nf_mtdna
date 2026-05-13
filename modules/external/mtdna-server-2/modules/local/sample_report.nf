@@ -15,12 +15,15 @@ process SAMPLE_REPORT {
     output:
     file "*.html" 
 
+    script:
     """
+    set -euo pipefail
+
     echo -e "Parameter\tValue" > params.mtdnaserver_txt
     echo -e "Version\t${workflow.manifest.version}" >> params.mtdnaserver_txt
     echo -e "Job\t${params.mtdnaserver_project}" >> params.mtdnaserver_txt
     echo -e "Date\t${params.mtdnaserver_project_date}" >> params.mtdnaserver_txt  
-    echo -e "Repository\t${params.mtdnaserver_service.github}" >> params.mtdnaserver_txt    
+    echo -e "Repository\t${params.mtdnaserver_github}" >> params.mtdnaserver_txt
     echo -e "Variant Caller\t${params.mtdnaserver_mode}" >> params.mtdnaserver_txt
     echo -e "Detection Limit\t${params.mtdnaserver_detection_limit}" >> params.mtdnaserver_txt
     echo -e "Coverage Subsampling\t${params.mtdnaserver_subsampling}" >> params.mtdnaserver_txt

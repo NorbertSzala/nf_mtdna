@@ -3,30 +3,6 @@
  * This workflow receives BAM files from the parent workflow instead of reading params.mtdnaserver_files.
  */
 
-
-
-println "Welcome to ${params.service.name} ${workflow.manifest.version}"
-println "(c) ${workflow.manifest.author}"
-
-println "This is embedded version of original mtDNA-server-2 nextflow pipeline, adjusted to holistic mtDNA analyze pipeline."
-
-
-// ---------------------------------------------------------------
-
-def mtdnaserver_dir = "${projectDir}/modules/external/mtdna-server-2"
-
-// output directory used by original mtDNA-server-2 modules
-if (params.mtdnaserver_output == null) {
-    params.mtdnaserver_pubDir = "${params.out_dir}/mtDNA-server-2"
-} else {
-    params.mtdnaserver_pubDir = params.mtdnaserver_output
-}
-
-if (params.mtdnaserver_output_reports == null || params.mtdnaserver_output_auxiliary == null) {
-    params.mtdnaserver_output_reports = params.mtdnaserver_pubDir
-    params.mtdnaserver_output_auxiliary = params.mtdnaserver_pubDir
-}
-
 // ---------------------------------------------------------------
 
 include { INDEX_CREATION } from '../modules/local/index_creation'
@@ -55,7 +31,26 @@ workflow MTDNA_SERVER_2 {
 
     main:
 
-    report_file_ch = file("${mtdnaserver_dir}/reports/report.Rmd", checkIfExists:true)
+
+    // ---------------------------------------------------------------
+    println "Welcome to ${params.service.name} ${workflow.manifest.version}"
+    println "(c) ${workflow.manifest.author}"
+
+    println "This is embedded version of original mtDNA-server-2 nextflow pipeline, adjusted to holistic mtDNA analyze pipeline."
+
+    // ---------------------------------------------------------------
+
+    def mtdna_server_dir = "${projectDir}/modules/external/mtdna-server-2"
+
+    // output directory used by original mtDNA-server-2 modules
+    if (params.mtdnaserver_output_reports == null || params.mtdnaserver_output_auxiliary == null) {
+        params.mtdnaserver_output_reports = params.mtdnaserver_pubDir
+        params.mtdnaserver_output_auxiliary = params.mtdnaserver_pubDir
+    }
+
+    // ---------------------------------------------------------------
+
+    report_file_ch = file("${mtdna_server_dir}/reports/report.Rmd", checkIfExists:true)
     sample_report_file_ch = file("${mtdna_server_dir}/reports/sample.Rmd", checkIfExists:true)
     bams_ch.ifEmpty {
         println "::error:: No Bam input file detected for mtDNA-server-2."
@@ -75,10 +70,10 @@ workflow MTDNA_SERVER_2 {
     }
 
     if(params.mtdnaserver_reference.equals("rcrs")){
-        ref_file_mutserve = file("${mtdnaserver_dir}/files/rcrs_mutserve.fasta", checkIfExists: true)
-        annotation_file= file("${mtdnaserver_dir}/files/rCRS_annotation.txt", checkIfExists: true)
+        ref_file_mutserve = file("${mtdna_server_dir}/files/rcrs_mutserve.fasta", checkIfExists: true)
+        annotation_file= file("${mtdna_server_dir}/files/rCRS_annotation.txt", checkIfExists: true)
     } else {
-        exit 1, "Reference " + params.mtdnaserver_reference + "not supported"
+        exit 1, "Reference ${params.mtdnaserver_reference} not supported"
     }
 
     if (params.mtdnaserver_subsampling == null) {
@@ -86,7 +81,7 @@ workflow MTDNA_SERVER_2 {
     }
 
     if (params.mtdnaserver_subsampling_coverage == null) {
-        params.mtdnaserver_subsampling_coverage = 2000}
+        params.mtdnaserver_subsampling_coverage = 2000
     }
 
     if (params.mtdnaserver_subsampling.equals("on")) {
@@ -107,19 +102,19 @@ workflow MTDNA_SERVER_2 {
         CALCULATE_STATISTICS.out.mapping_ch.collect()
     )
 
-    def detected_contig = INPUT_VALIDATION.out.contig_ch.text.trim()
+    detected_contig_ch = INPUT_VALIDATION.out.contig_ch
 
     INDEX_CREATION(
         ref_file_mutserve,
-        detected_contig
+        detected_contig_ch
     )
 
     QUALITY_CONTROL(
         CALCULATE_STATISTICS.out.fastqc_ch.collect()
     )
 
-    haplogrep_ch = file("${mtdnaserver_dir}/files/haplogroups.txt")
-    contamination_ch = file("${mtdnaserver_dir}/files/haplocheck.txt")
+    haplogrep_ch = file("${mtdna_server_dir}/files/haplogroups.txt")
+    contamination_ch = file("${mtdna_server_dir}/files/haplocheck.txt")
 
     validated_files = INPUT_VALIDATION.out.validated_files.flatten()
 
@@ -133,7 +128,6 @@ workflow MTDNA_SERVER_2 {
 
         vcf_ch = MUTSERVE.out.mutserve_ch
         file_count =  MUTSERVE.out.mutserve_ch.count()
-       
     } 
 
     else if (params.mtdnaserver_mode == 'mutect2') {
@@ -142,7 +136,7 @@ workflow MTDNA_SERVER_2 {
             validated_files,
             INDEX_CREATION.out.ref_ch,
             INDEX_CREATION.out.fasta_index_ch,
-            detected_contig,
+            detected_contig_ch,
             "mutect2_single"
         )
 
@@ -162,7 +156,7 @@ workflow MTDNA_SERVER_2 {
             validated_files,
             INDEX_CREATION.out.ref_ch,
             INDEX_CREATION.out.fasta_index_ch,
-            detected_contig,
+            detected_contig_ch,
             "mutect2_fusion"
         )
         
@@ -174,9 +168,10 @@ workflow MTDNA_SERVER_2 {
         vcf_ch
     )
 
+    variant_merger_java = file("${projectDir}/modules/external/mtdna-server-2/bin/VariantMerger.java", checkIfExists: true)
     MERGING_VARIANTS(
         FILTER_VARIANTS.out.combined_methods_ch.collect(),
-        params.mtdnaserver_mode
+        params.mtdnaserver_mode, variant_merger_java
     )
     
     variants_txt_ch = MERGING_VARIANTS.out.txt_summarized_ch    
@@ -184,12 +179,12 @@ workflow MTDNA_SERVER_2 {
     if (params.mtdnaserver_mode != 'mutect2') {
 
         variants_vcf_ch = vcf_ch
-            .filter { it[2].contains("mutserve") }
-            .collect { it[0]}
+            .filter { vcf_tuple -> vcf_tuple[2].contains("mutserve") }
+            .collect { vcf_tuple -> vcf_tuple[0] }
 
         variants_vcf_idx_ch = vcf_ch
-            .filter { it[2].contains("mutserve") }
-            .collect { it[1]}
+            .filter { vcf_tuple -> vcf_tuple[2].contains("mutserve") }
+            .collect { vcf_tuple -> vcf_tuple[1] }
 
         VCF_MERGE (
             variants_vcf_ch,
@@ -204,22 +199,30 @@ workflow MTDNA_SERVER_2 {
         contamination_ch =  HAPLOGROUPS_CONTAMINATION.out.contamination_txt_ch
     }
 
-    if (params.mtdnaserver_coverage_estimation.equals("on") && params.mtdnaserver_mode != 'mutect2') {
+
+    coverage_estimation_java = file("${projectDir}/modules/external/mtdna-server-2/bin/CoverageEstimation.java", checkIfExists: true)
+
+    if (params.mtdnaserver_coverage_estimation == "on" && params.mtdnaserver_mode != "mutect2") {
         COVERAGE_ESTIMATION(
-            variants_txt_ch
+            variants_txt_ch,
+            coverage_estimation_java
         )
-        variants_txt_ch = COVERAGE_ESTIMATION.out.variants_verified_ch
-    }    
-    
+
+        variants_for_annotation_ch = COVERAGE_ESTIMATION.out.variants_verified_ch
+    } else {
+        variants_for_annotation_ch = variants_txt_ch
+    }
+
+
     ANNOTATE(
-        variants_txt_ch,
+        variants_for_annotation_ch,
         ref_file_mutserve,
         annotation_file
     )
 
     REPORT(
         report_file_ch,
-        variants_txt_ch,
+        variants_for_annotation_ch,
         haplogrep_ch,
         contamination_ch,
         INPUT_VALIDATION.out.summarized_ch,
@@ -228,7 +231,7 @@ workflow MTDNA_SERVER_2 {
     )
 
     bams_filenames = bams_ch
-        .map (bam_file -> tuple(bam_file.name, file(bam_file)))
+        .map {bam_file -> tuple(bam_file.name, file(bam_file)) }
 
     samples = INPUT_VALIDATION.out.mapping_ch
         .splitCsv(header: true, sep: '\t')
@@ -238,7 +241,7 @@ workflow MTDNA_SERVER_2 {
 
     SAMPLE_REPORT(
         sample_report_file_ch,
-        variants_txt_ch,
+        variants_for_annotation_ch,
         haplogrep_ch,
         contamination_ch,
         INPUT_VALIDATION.out.summarized_ch,
@@ -246,6 +249,4 @@ workflow MTDNA_SERVER_2 {
         INPUT_VALIDATION.out.excluded_ch,
         samples
     )
-
-
 }

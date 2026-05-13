@@ -7,9 +7,9 @@ nextflow.enable.dsl = 2
 
 process MITY {
 
-    tag "$meta.id"
+    tag { meta.id }
 
-    publishDir "$params.out_dir/mity/${meta.id}", mode: "copy"
+    publishDir "$params.out_dir/mity", mode: "copy", pattern: ""
 
 
     input:

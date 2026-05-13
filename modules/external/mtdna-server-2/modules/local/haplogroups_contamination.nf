@@ -10,6 +10,7 @@ process HAPLOGROUPS_CONTAMINATION {
     path ("haplocheck.html"), emit: contamination_report_ch
     path ("haplocheck.txt"), emit: contamination_txt_ch
 
+    script:
     """
     java -jar /opt/haplogrep/haplogrep3.jar \
         classify \

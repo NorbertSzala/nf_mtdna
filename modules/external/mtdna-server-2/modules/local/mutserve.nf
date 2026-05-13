@@ -1,4 +1,5 @@
 process MUTSERVE {
+    publishDir "${params.mtdnaserver_pubDir}/mutserve_raw_files", mode: 'copy', pattern: '*_raw.txt'
 
     input:
     path bam_file
@@ -9,7 +10,6 @@ process MUTSERVE {
     tuple path("${bam_file.baseName}.vcf.gz"), path("${bam_file.baseName}.vcf.gz.tbi"), val(method), emit: mutserve_ch
     path("*_raw.txt", optional: true)
     
-    publishDir "${params.mtdnaserver_pubDir}/mutserve_raw_files", mode: 'copy', pattern: '*_raw.txt'
 
     script:
     def avail_mem = 1024
