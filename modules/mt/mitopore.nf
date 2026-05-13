@@ -4,17 +4,20 @@
 
 nextflow.enable.dsl = 2
 process MITOPORE {
-    debug true
 
     tag "$meta.id"
 
-    publishDir "${params.out_dir}/mitopore/${meta.id}", mode: "copy"
+    label 'process_high'
+
+    publishDir "${params.out_dir}/mitopore/${meta.id}", mode: "copy", pattern: "results/*"
 
     input:
     tuple val(meta), path(reads)
         
     output:
-    tuple val(meta), path("mitopore_input"), emit: results
+    tuple val(meta), path("results/*"), emit: results
+    path "versions.yml", emit: versions
+
     
     script:
     def read_files = reads instanceof List ? reads : [reads]
@@ -24,12 +27,12 @@ process MITOPORE {
     set -euo pipefail
 
     # Create structure required by MITOPORE
-    mkdir -p mitopore_input/fastq
+    mkdir -p mitopore_work/fastq
 
     # Merge R1 and R2 files into single fastq
-    cat ${fastq_files} > mitopore_input/fastq/${meta.id}.fastq
+    cat ${fastq_files} > mitopore_work/fastq/${meta.id}.fastq
 
-    INPUT_DIR="\$PWD/mitopore_input"
+    INPUT_DIR="\$PWD/mitopore_work"
 
     # SNV calling
     python /home/ag-rossi/projects/mitopore_workflow/mitopore_local/mitopore_snv.py \
@@ -40,6 +43,18 @@ process MITOPORE {
     python /home/ag-rossi/projects/mitopore_workflow/mitopore_local/mitopore_indel.py \
         "\$INPUT_DIR" \
         illumina
+    
+    
+    # rename output directory for cleaner publishing
+    mv mitopore_work results
+
+    cat <<-END_VERSIONS > versions.yml
+    "${task.process}":
+        mitopore_container: "thachdt4/mitopore_local:latest"
+        python: "\$(python --version 2>&1)"
+    END_VERSIONS
+
+
     """
 
 }

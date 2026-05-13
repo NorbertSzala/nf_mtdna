@@ -1,0 +1,3 @@
+sample,input_type,fastq_1,fastq_2,bam
+cent130,fastq,/ngs/NGSWORKS/DATA/mtDNA_bams/raw/311826JO_Cent130_UM_moc_fem_0_1.1.fastq,/ngs/NGSWORKS/DATA/mtDNA_bams/raw/311826JO_Cent130_UM_moc_fem_0_1.2.fastq,
+cent136,bam,,,/ngs/NGSWORKS/DATA/mtDNA_bams/cent136/136.bam

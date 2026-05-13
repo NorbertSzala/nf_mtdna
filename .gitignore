@@ -2,10 +2,22 @@ work/*
 .nextflow*
 
 
-
-
-
-
+*hsd
+*bam
+*bai
+*cram
+*crai
+*sam
+*idx
+*stats
+*fastq
+*fasta
+*fq
+*fa
+*css
+*js
+*json
+output/*
 
 
 
