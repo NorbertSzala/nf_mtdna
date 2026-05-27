@@ -22,6 +22,11 @@ process ENSURE_BAM_INDEX {
 
     samtools index \\
         -@ ${task.cpus} \\
-        ${meta.id}.bam    
+        ${meta.id}.bam   
+
+    cat <<-END_VERSIONS > versions.yml
+        "${task.process}":
+            samtools: "$(samtools --version | head -n 1)"
+    END_VERSIONS
     """
 }

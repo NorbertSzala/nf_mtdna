@@ -1,5 +1,14 @@
 #!/usr/bin/env nextflow
 
+// This step adapts the upstream tuple format:
+//     tuple(meta, bam, bai)
+// to the input format expected by the embedded mtDNA-server-2 workflow:
+//     bam
+//
+// The original mtDNA-server-2 workflow operates on BAM files directly.
+// Keeping this adapter is simpler and safer than modifying all downstream
+// mtDNA-server-2 modules to handle nf_mtdna-specific tuples.
+
 nextflow.enable.dsl = 2
 
 process PREPARE_MTDNASERVER_INPUT {

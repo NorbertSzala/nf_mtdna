@@ -33,6 +33,10 @@ process BAM_TO_FASTQ {
         -s /dev/null \
         -n \
         -
+    cat <<-END_VERSIONS > versions.yml
+        "${task.process}":
+            samtools: "$(samtools --version | head -n 1)"
+    END_VERSIONS
     """
 
 }

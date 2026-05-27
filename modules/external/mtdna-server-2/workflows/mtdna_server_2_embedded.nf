@@ -42,11 +42,11 @@ workflow MTDNA_SERVER_2 {
 
     def mtdna_server_dir = "${projectDir}/modules/external/mtdna-server-2"
 
-    // output directory used by original mtDNA-server-2 modules
-    if (params.mtdnaserver_output_reports == null || params.mtdnaserver_output_auxiliary == null) {
-        params.mtdnaserver_output_reports = params.mtdnaserver_pubDir
-        params.mtdnaserver_output_auxiliary = params.mtdnaserver_pubDir
-    }
+    // // output directory used by original mtDNA-server-2 modules
+    // if (params.mtdnaserver_output_reports == null || params.mtdnaserver_output_auxiliary == null) {
+    //     params.mtdnaserver_output_reports = params.mtdnaserver_pubDir
+    //     params.mtdnaserver_output_auxiliary = params.mtdnaserver_pubDir
+    // }
 
     // ---------------------------------------------------------------
 
@@ -168,13 +168,23 @@ workflow MTDNA_SERVER_2 {
         vcf_ch
     )
 
-    variant_merger_java = file("${projectDir}/modules/external/mtdna-server-2/bin/VariantMerger.java", checkIfExists: true)
+    // without docker
+    // variant_merger_java = file("${projectDir}/modules/external/mtdna-server-2/bin/VariantMerger.java", checkIfExists: true)
+    // MERGING_VARIANTS(
+    //     FILTER_VARIANTS.out.combined_methods_ch.collect(),
+    //     params.mtdnaserver_mode, variant_merger_java
+    // )
+    
+
+
+    // with docker
     MERGING_VARIANTS(
         FILTER_VARIANTS.out.combined_methods_ch.collect(),
-        params.mtdnaserver_mode, variant_merger_java
+        params.mtdnaserver_mode
     )
-    
-    variants_txt_ch = MERGING_VARIANTS.out.txt_summarized_ch    
+
+    variants_txt_ch = MERGING_VARIANTS.out.txt_summarized_ch   
+
 
     if (params.mtdnaserver_mode != 'mutect2') {
 
@@ -200,14 +210,12 @@ workflow MTDNA_SERVER_2 {
     }
 
 
-    coverage_estimation_java = file("${projectDir}/modules/external/mtdna-server-2/bin/CoverageEstimation.java", checkIfExists: true)
+    // coverage_estimation_java = file("${projectDir}/modules/external/mtdna-server-2/bin/CoverageEstimation.java", checkIfExists: true)
 
     if (params.mtdnaserver_coverage_estimation == "on" && params.mtdnaserver_mode != "mutect2") {
         COVERAGE_ESTIMATION(
-            variants_txt_ch,
-            coverage_estimation_java
+            variants_txt_ch
         )
-
         variants_for_annotation_ch = COVERAGE_ESTIMATION.out.variants_verified_ch
     } else {
         variants_for_annotation_ch = variants_txt_ch

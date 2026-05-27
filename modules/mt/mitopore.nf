@@ -10,7 +10,7 @@ process MITOPORE {
 
     label 'process_high'
 
-    publishDir "${params.out_dir}/mitopore", mode: "copy", pattern: "results_*"
+    publishDir {"${params.out_dir}/mitopore" }, mode: "copy", pattern: "results_*"
 
     input:
     tuple val(meta), path(reads)
