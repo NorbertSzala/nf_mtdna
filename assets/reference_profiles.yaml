@@ -1,0 +1,16 @@
+giab38:
+  fasta: /ngs/norbert/giab/giab38.fa
+  mt_contig: MT
+  nuclear_style: no_chr
+  bwa_index_required: true
+
+# hs38dh:
+#   fasta:
+#   mt_contig:
+#   nuclear_style:
+#   bwa_index_required:
+
+rcrs:
+  fasta: /ngs/norbert/giab/mt.fa
+  mt_contig: MT
+  nuclear_style: mt_only

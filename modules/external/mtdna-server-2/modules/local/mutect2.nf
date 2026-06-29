@@ -2,6 +2,8 @@ process MUTECT2 {
 
     tag { bam_file.baseName }
 
+    label 'process_unstable'
+
     input:
     path bam_file
     path reference

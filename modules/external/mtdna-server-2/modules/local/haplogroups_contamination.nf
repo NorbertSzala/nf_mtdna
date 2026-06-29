@@ -2,6 +2,8 @@ process HAPLOGROUPS_CONTAMINATION {
 
     publishDir "${params.mtdnaserver_output_auxiliary}", mode: 'copy'
 
+    label 'process_low'
+    
     input:
     path(merged_vcf_ch)
 
@@ -12,6 +14,8 @@ process HAPLOGROUPS_CONTAMINATION {
 
     script:
     """
+    set -euo pipefail
+    
     java -jar /opt/haplogrep/haplogrep3.jar \
         classify \
         --tree phylotree-fu-rcrs@1.2 \

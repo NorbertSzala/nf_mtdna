@@ -1,14 +1,13 @@
 #!/usr/bin/env nextflow
 
-
-
-nextflow.enable.dsl = 2
-
 process MITY {
-
+    
+    // Runs mity runall for mitochondrial SNV/INDEL calling from WGS BAM input.
+    // https://bitbucket.org/dwmedgen/ngsprogramy/src/main/mity/
+    
     tag { meta.id }
 
-    label 'process_high'
+    label 'process_low'
 
     publishDir {"${params.out_dir}/mity/${meta.id}" }, mode: "copy"
 
@@ -33,11 +32,7 @@ process MITY {
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        mity_container: "drmjc/mity:latest"
+        mity_container: "drmjc/mity:2.0.1"
     END_VERSIONS
     """
-
-
-
-
 }

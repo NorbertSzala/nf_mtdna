@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "title": "nf_mtdna pipeline parameters",
+  "type": "object",
+  "definitions": {
+    "input_output_options": {
+      "title": "Input/output options",
+      "type": "object",
+      "properties": {
+        "input": {
+          "type": "string",
+          "format": "file-path",
+          "description": "Path to samplesheet CSV file."
+        },
+        "out_dir": {
+          "type": "string",
+          "description": "Output directory."
+        }
+      },
+      "required": ["input", "out_dir"]
+    },
+    "tool_options": {
+      "title": "Tool options",
+      "type": "object",
+      "properties": {
+        "run_mtdna_server_2": { "type": "boolean", "default": true },
+        "run_mity": { "type": "boolean", "default": true },
+        "run_mitopore": { "type": "boolean", "default": true },
+        "run_mitosalt": { "type": "boolean", "default": true },
+        "run_mitohpc": { "type": "boolean", "default": true },
+        "run_mitoanalyzer": { "type": "boolean", "default": true }
+      }
+    },
+    "reference_options": {
+      "title": "Reference options",
+      "type": "object",
+      "properties": {
+        "giab38": {
+          "type": "string",
+          "format": "file-path",
+          "description": "Path to GRCh38 / hs38DH reference FASTA."
+        },
+        "rCRS": {
+          "type": "string",
+          "format": "file-path",
+          "description": "Path to rCRS mtDNA reference FASTA."
+        },
+        "mt_contig": {
+          "type": "string",
+          "enum": ["MT", "chrM", "chrMT"],
+          "default": "MT"
+        }
+      }
+    }
+  },
+  "allOf": [
+    { "$ref": "#/definitions/input_output_options" },
+    { "$ref": "#/definitions/tool_options" },
+    { "$ref": "#/definitions/reference_options" }
+  ]
+}

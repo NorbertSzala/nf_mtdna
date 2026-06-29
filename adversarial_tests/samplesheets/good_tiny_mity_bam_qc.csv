@@ -1,0 +1,7 @@
+sample,input_type,assay_type,fastq_1,fastq_2,bam,bai,cram,crai
+tiny_wgs_fastq,fastq,wgs,/home/norbertsz/ngsprogramy/nf_mtdna/tests/data/fastq/tiny_wgs_R1.fastq.gz,/home/norbertsz/ngsprogramy/nf_mtdna/tests/data/fastq/tiny_wgs_R2.fastq.gz,,,,,
+tiny_mt_fastq,fastq,mt_only,/home/norbertsz/ngsprogramy/nf_mtdna/tests/data/fastq/tiny_mt_only_R1.fastq.gz,/home/norbertsz/ngsprogramy/nf_mtdna/tests/data/fastq/tiny_mt_only_R2.fastq.gz,,,,,
+tiny_wgs_bam,bam,wgs,,,/home/norbertsz/ngsprogramy/nf_mtdna/tests/data/bam/tiny_wgs.bam,/home/norbertsz/ngsprogramy/nf_mtdna/tests/data/bam/tiny_wgs.bam.bai,,
+tiny_mt_bam,bam,mt_only,,,/home/norbertsz/ngsprogramy/nf_mtdna/tests/data/bam/tiny_mt_only.bam,/home/norbertsz/ngsprogramy/nf_mtdna/tests/data/bam/tiny_mt_only.bam.bai,,
+tiny_wgs_cram,cram,wgs,,,,,/home/norbertsz/ngsprogramy/nf_mtdna/tests/data/cram/tiny_wgs.cram,/home/norbertsz/ngsprogramy/nf_mtdna/tests/data/cram/tiny_wgs.cram.crai
+tiny_mt_cram,cram,mt_only,,,,,/home/norbertsz/ngsprogramy/nf_mtdna/tests/data/cram/tiny_mt_only.cram,/home/norbertsz/ngsprogramy/nf_mtdna/tests/data/cram/tiny_mt_only.cram.crai

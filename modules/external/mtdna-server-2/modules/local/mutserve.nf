@@ -1,6 +1,8 @@
 process MUTSERVE {
     publishDir "${params.mtdnaserver_pubDir}/mutserve_raw_files", mode: 'copy', pattern: '*_raw.txt'
 
+    label 'process_low'
+    
     input:
     path bam_file
     path reference
@@ -20,6 +22,8 @@ process MUTSERVE {
 
 
     """
+    set -euo pipefail
+    
     #todo: check used mutserve strand-bias with default parameter
     samtools index ${bam_file} 
     java -Xmx${avail_mem}M -jar /opt/mutserve/mutserve.jar \

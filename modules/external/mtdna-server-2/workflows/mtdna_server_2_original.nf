@@ -23,7 +23,7 @@ if (params.output_reports == null || params.output_auxiliary == null ) {
     params.output_reports = params.pubDir
     params.output_auxiliary = params.pubDir    
 }
-   
+
 include { INDEX_CREATION } from '../modules/local/index_creation'
 include { CALCULATE_STATISTICS } from '../modules/local/calculate_statistics'
 include { INPUT_VALIDATION } from '../modules/local/input_validation'
@@ -203,7 +203,7 @@ workflow MTDNA_SERVER_2 {
     )
 
     bams_filenames = bams_ch
-        .map (bam_file -> tuple(bam_file.name, file(bam_file)))
+        .map { bam_file -> tuple(bam_file.name, file(bam_file)) }
 
     samples = INPUT_VALIDATION.out.mapping_ch
         .splitCsv(header: true, sep: '\t')

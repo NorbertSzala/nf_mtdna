@@ -15,16 +15,24 @@ process EXTRACT_MTDNA_FROM_BAM {
 
     tag { meta.id }
 
-    label 'process_low'
+    label 'process_io'
 
-    publishDir {"${params.out_dir}/extracted_mtDNA/${meta.id}" }, mode: "copy", pattern: "*.bam*"
+    publishDir { "${params.out_dir}/intermediate/extracted_mtDNA/${meta.id}" },
+        mode: params.intermediate_publish_mode,
+        pattern: "*.bam*",
+        enabled: params.publish_intermediates
 
+    publishDir "${params.out_dir}/pipeline_info",
+        mode: "copy",
+        pattern: "versions.yml"
+        
     input:
     tuple val(meta), path(bam), path(bai)
 
     output:
     tuple val(meta), path("mt_${meta.id}.bam"), path("mt_${meta.id}.bam.bai"), emit: bam
-
+    path "versions.yml", emit: versions
+    
     script:
     """
     set -euo pipefail
@@ -54,6 +62,11 @@ process EXTRACT_MTDNA_FROM_BAM {
     samtools index \\
         -@ ${task.cpus} \\
         mt_${meta.id}.bam
+
+    cat <<-END_VERSIONS > versions.yml
+        "${task.process}":
+            samtools: "\$(samtools --version | head -n 1)"
+    END_VERSIONS
 
     """
 }

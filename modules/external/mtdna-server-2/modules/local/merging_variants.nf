@@ -40,6 +40,8 @@ process MERGING_VARIANTS {
 
     tag "merging_variants"
     
+    label 'process_single'
+
     input:
     path variants_txt
     val mode

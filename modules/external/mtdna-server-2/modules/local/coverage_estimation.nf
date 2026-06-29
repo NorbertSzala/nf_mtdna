@@ -29,6 +29,8 @@ process COVERAGE_ESTIMATION {
 
     tag "coverage_estimation"
 
+    label 'process_single'
+    
     input:
     path variants_txt
 

@@ -1,6 +1,8 @@
 process ANNOTATE {
 
     publishDir "${params.mtdnaserver_pubDir}", mode: 'copy'
+    
+    label 'process_low'
 
     input:
     path variants_ch
@@ -12,6 +14,8 @@ process ANNOTATE {
 
     script:
     """
+    set -euo pipefail
+
     java -jar /opt/mutserve/mutserve.jar \
         annotate \
         --input ${variants_ch} \

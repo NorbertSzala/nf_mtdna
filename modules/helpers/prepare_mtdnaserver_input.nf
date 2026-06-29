@@ -9,12 +9,13 @@
 // Keeping this adapter is simpler and safer than modifying all downstream
 // mtDNA-server-2 modules to handle nf_mtdna-specific tuples.
 
-nextflow.enable.dsl = 2
 
 process PREPARE_MTDNASERVER_INPUT {
     tag { meta.id }
 
-    publishDir "${params.out_dir}/mtdnaserver/input", mode: "copy"
+    label 'process_single'
+
+    publishDir "${params.mtdnaserver_pubDir}/input", mode: "symlink"
 
     input:
     tuple val(meta), path(bam, name: "input.bam"), path(bai, name: "input.bam.bai")
@@ -22,12 +23,11 @@ process PREPARE_MTDNASERVER_INPUT {
     output:
     path("${meta.id}.bam"), emit: bam
     
-    script:
+        script:
     """
     set -euo pipefail
 
-
-    cp -L input.bam ${meta.id}.bam
-    cp -L input.bam.bai ${meta.id}.bam.bai
+    ln -s input.bam ${meta.id}.bam
+    ln -s input.bam.bai ${meta.id}.bam.bai
     """
 }

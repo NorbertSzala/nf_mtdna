@@ -23,7 +23,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 
-# install mitosalt dependancies
+# Install MitoSAlt dependencies.
 RUN micromamba install -y -n base \
     -c conda-forge \
     -c bioconda \
@@ -39,9 +39,12 @@ RUN micromamba install -y -n base \
     ucsc-fasomerecords \
     bbmap \
     r-base=4.3.3 \
+    r-plotrix \
+    r-rcolorbrewer \
+    bioconductor-biostrings \
     perl \
+    zlib \
     && micromamba clean --all --yes
-
 
 WORKDIR /opt/
 
@@ -59,8 +62,8 @@ COPY assets/mitosalt/mitosalt.zip /opt
 RUN unzip /opt/mitosalt.zip -d  /opt \
     && rm /opt/mitosalt.zip
 
-    # MitoSAlt expects this directory structure.
-WORKDIR /opt/MitoSAlt_1.1.1./
+# MitoSAlt expects this directory structure.
+WORKDIR /opt/MitoSAlt_1.1.1/
 
 RUN mkdir -p bam bin bw genome indel log plot tab
 
@@ -68,18 +71,18 @@ RUN mkdir -p bam bin bw genome indel log plot tab
 RUN ln -sf /opt/conda/bin/last-split /opt/conda/bin/lastsp
 
 
-# Install old R packages into MitoSAlt-local bin directory,
-RUN wget -O plotrix_3.7-3.tar.gz \
-        https://cran.r-project.org/src/contrib/Archive/plotrix/plotrix_3.7-3.tar.gz \
-    && wget -O RColorBrewer_1.0-5.tar.gz \
-        https://cran.r-project.org/src/contrib/Archive/RColorBrewer/RColorBrewer_1.0-5.tar.gz \
-    && mkdir -p /opt/MitoSAlt_1.1.1/bin/Rlibs \
-    && R CMD INSTALL -l /opt/MitoSAlt_1.1.1/bin/Rlibs plotrix_3.7-3.tar.gz \
-    && R CMD INSTALL -l /opt/MitoSAlt_1.1.1/bin/Rlibs RColorBrewer_1.0-5.tar.gz \
-    && rm plotrix_3.7-3.tar.gz RColorBrewer_1.0-5.tar.gz
+# # Install old R packages into MitoSAlt-local bin directory,
+# RUN wget -O plotrix_3.7-3.tar.gz \
+#         https://cran.r-project.org/src/contrib/Archive/plotrix/plotrix_3.7-3.tar.gz \
+#     && wget -O RColorBrewer_1.0-5.tar.gz \
+#         https://cran.r-project.org/src/contrib/Archive/RColorBrewer/RColorBrewer_1.0-5.tar.gz \
+#     && mkdir -p /opt/MitoSAlt_1.1.1/bin/Rlibs \
+#     && R CMD INSTALL -l /opt/MitoSAlt_1.1.1/bin/Rlibs plotrix_3.7-3.tar.gz \
+#     && R CMD INSTALL -l /opt/MitoSAlt_1.1.1/bin/Rlibs RColorBrewer_1.0-5.tar.gz \
+#     && rm plotrix_3.7-3.tar.gz RColorBrewer_1.0-5.tar.gz
 
 # Make R find the local packages by default.
-ENV R_LIBS=/opt/MitoSAlt_1.1.1/bin/Rlibs
+# ENV R_LIBS=/opt/MitoSAlt_1.1.1/bin/Rlibs:/opt/conda/lib/R/library
 
 RUN chmod +x /opt/MitoSAlt_1.1.1/MitoSAlt1.1.1.pl \
     && chmod +x /opt/MitoSAlt_1.1.1/MitoSAlt_SE1.1.1.pl \
@@ -102,8 +105,9 @@ RUN which samtools \
     && which reformat.sh \
     && which perl \
     && which R \
-    && Rscript -e 'library(plotrix); library(RColorBrewer); cat("R packages OK\n")'
-
+    && test -s /opt/MitoSAlt_1.1.1/MitoSAlt1.1.1.pl \
+    && test -s /opt/MitoSAlt_1.1.1/delplot.R \
+    && Rscript -e 'library(plotrix); library(RColorBrewer); library(Biostrings); cat("R packages OK\n")'
 WORKDIR /data
 
 CMD ["bash"]

@@ -10,6 +10,8 @@ process VCF_MERGE {
     
     script:
     """
+    set -euo pipefail
+    
     if [[ ${count} > 1 ]]
     then
         bcftools merge -Oz -o merged.vcf.gz ${variants_ch} 

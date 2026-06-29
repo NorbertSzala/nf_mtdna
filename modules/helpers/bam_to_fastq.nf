@@ -1,19 +1,22 @@
 #!/usr/bin/env nextflow
 
-nextflow.enable.dsl = 2
-
 
 process BAM_TO_FASTQ {
     
     tag { meta.id }
 
-    publishDir "${params.out_dir}/fastq_from_bam", mode: "copy", pattern: "*_R*.fastq"
+    label 'process_io'
+    
+    publishDir "${params.out_dir}/intermediate/fastq_from_bam", mode: params.intermediate_publish_mode, pattern: "*_R*.fastq", enabled: params.publish_intermediates
+    publishDir "${params.out_dir}/pipeline_info/", mode: "copy", pattern: "versions.yml"
+
 
     input:
-    tuple val(meta), path(bam), path(bai)
+    tuple val(meta), path(bam)
 
     output:
     tuple val(meta), path ("*_R*.fastq"), emit: reads
+    path "versions.yml", emit: versions
 
     script:
     """
@@ -35,7 +38,7 @@ process BAM_TO_FASTQ {
         -
     cat <<-END_VERSIONS > versions.yml
         "${task.process}":
-            samtools: "$(samtools --version | head -n 1)"
+            samtools: "\$(samtools --version | head -n 1)"
     END_VERSIONS
     """
 

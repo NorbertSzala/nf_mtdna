@@ -1,5 +1,7 @@
 process CALCULATE_STATISTICS {
 
+    label 'process_low'
+    
     input:
     path bam_file
 
@@ -14,13 +16,15 @@ process CALCULATE_STATISTICS {
     script:
     def output_name = "${bam_file.baseName}.summary.txt"
     def mapping_name = "${bam_file.baseName}.mapping.txt"
- 
+
     def avail_mem = 1024
     if (task.memory) {
         avail_mem = (task.memory.mega*0.8).intValue()
     }    
- 
+
     """
+    set -euo pipefail
+    
     ## Create Mapping File
     echo -e "Sample\tFilename" > $mapping_name
 

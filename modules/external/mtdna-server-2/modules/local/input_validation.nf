@@ -2,6 +2,8 @@ process INPUT_VALIDATION {
 
     publishDir "${params.mtdnaserver_output_auxiliary}", mode: 'copy',pattern: '*s.txt'
 
+    label 'process_single'
+
     input:
     path bams_ch
     path statistics
@@ -16,6 +18,8 @@ process INPUT_VALIDATION {
 
     script:
     """
+    set -euo pipefail
+    
     set +e   
     csvtk concat \
         -t ${statistics} \

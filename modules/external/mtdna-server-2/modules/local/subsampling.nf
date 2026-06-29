@@ -9,6 +9,8 @@ process SUBSAMPLING {
     
     script:
     """
+    set -euo pipefail
+    
     # calculate mean coverage
     samtools coverage ${bam_file} > samtools_coverage_${bam_file.baseName}.txt
     csvtk grep -t -f3 -p 16569 -C '\$' samtools_coverage_${bam_file.baseName}.txt

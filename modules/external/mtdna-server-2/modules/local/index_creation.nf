@@ -2,6 +2,8 @@ process INDEX_CREATION {
 
 	tag "index creation"
 
+    label 'process_single'
+
 	input:
 	path reference
 	val mtdna_tag_file

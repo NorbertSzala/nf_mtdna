@@ -1,0 +1,2 @@
+sample,input_type,assay_type,fastq_1,fastq_2,bam,bai,cram,crai
+tiny_wgs_bam,bam,wgs,,,/home/norbertsz/ngsprogramy/nf_mtdna/tests/data/bam/tiny_wgs.bam,/home/norbertsz/ngsprogramy/nf_mtdna/tests/data/bam/tiny_wgs.bam.bai,,

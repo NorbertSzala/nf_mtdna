@@ -1,6 +1,5 @@
 #!/usr/bin/env nextflow
 
-nextflow.enable.dsl = 2
 
 // script converting .bam to .fastq and mapping to proper reference (GRCH38 or HG38). Output: R1 and R2 (then mitopore will merge them into single fastq file)
 
@@ -8,7 +7,16 @@ process FASTQ_TO_BAM {
     
     tag { meta.id }
 
-    publishDir "${params.out_dir}/bam_from_fastq/", mode: "copy", pattern: "*.bam*"
+    publishDir "${params.out_dir}/intermediate/bam_from_fastq",
+        mode: params.intermediate_publish_mode,
+        pattern: "*.bam*",
+        enabled: params.publish_intermediates
+
+    publishDir "${params.out_dir}/pipeline_info",
+        mode: "copy",
+        pattern: "versions.yml"
+
+    label 'process_high'
 
     input:
     tuple val(meta), path(reads)
@@ -18,6 +26,7 @@ process FASTQ_TO_BAM {
 
     output:
     tuple val(meta), path("${meta.id}.bam"), path("${meta.id}.bam.bai"), emit: bam
+    path "versions.yml", emit: versions
 
     script:
     """
@@ -42,6 +51,12 @@ process FASTQ_TO_BAM {
     samtools index \\
         -@ ${task.cpus} \\
         ${meta.id}.bam
+
+    cat <<-END_VERSIONS > versions.yml
+    "${task.process}":
+        bwa: "\$(bwa 2>&1 | grep -m1 Version || true)"
+        samtools: "\$(samtools --version | head -n 1)"
+    END_VERSIONS
 
     """
 

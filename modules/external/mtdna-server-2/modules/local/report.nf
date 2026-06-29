@@ -1,5 +1,7 @@
 process REPORT {
 
+    label 'process_medium'
+    
     publishDir "${params.mtdnaserver_output_reports}", mode: 'copy'
 
     input:
@@ -16,6 +18,8 @@ process REPORT {
 
     script:
     """
+    set -euo pipefail
+    
     echo -e "Parameter\tValue" > params.mtdnaserver_txt
     echo -e "Version\t${workflow.manifest.version}" >> params.mtdnaserver_txt
     echo -e "Job\t${params.mtdnaserver_project}" >> params.mtdnaserver_txt

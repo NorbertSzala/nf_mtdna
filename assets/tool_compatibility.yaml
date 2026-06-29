@@ -1,0 +1,30 @@
+# This yaml file presice what type of file input can be used with which tool.
+
+tools:
+  mity:
+    allowed_assay_types: ["wgs", "mt_enriched", "mt_only", "unknown"]
+    required_input_representation: "bam"
+
+  mtdna_server_2:
+    allowed_assay_types: ["wgs", "mt_enriched", "mt_only", "unknown"]
+    required_input_representation: "bam"
+
+  mitopore:
+    allowed_assay_types: ["wgs", "mt_enriched", "mt_only", "unknown"]
+    required_input_representation: "fastq"
+
+  mitosalt:
+    allowed_assay_types: ["wgs", "mt_enriched", "mt_only", "unknown"]
+    required_input_representation: "fastq"
+
+  mitohpc:
+    allowed_assay_types: ["wgs"]
+    forbidden_assay_types: ["mt_only", "mt_enriched"]
+    required_input_representation: "whole_genome_bam"
+    reason: "MitoHPC requires whole-genome BAM because it estimates mtDNA copy number using nuclear/autosomal coverage."
+
+  mitoAnalyzer:
+    allowed_assay_types: ["wgs"]
+    forbidden_assay_types: ["mt_only", "mt_enriched"]
+    required_input_representation: "whole_genome_bam_and_mt_bam"
+    reason: "fastMitoCalc requires whole-genome BAM for mtDNA copy number estimation."

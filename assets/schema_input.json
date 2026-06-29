@@ -1,0 +1,56 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "title": "nf_mtdna samplesheet",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["sample", "input_type"],
+    "properties": {
+      "sample": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.-]+$"
+      },
+      "input_type": {
+        "type": "string",
+        "enum": ["fastq", "fq", "bam", "cram"]
+      },
+      "assay_type" : {
+        "type" : "string",
+        "enum": ["wgs", "mt_enriched", "mt_only", "unknown"],
+        "default": "unknown"
+      },
+      "fastq_1": { "type": "string" },
+      "fastq_2": { "type": "string" },
+      "bam": { "type": "string" },
+      "bai": { "type": "string" },
+      "cram": { "type": "string" },
+      "crai": { "type": "string" }
+    },
+    "allOf": [
+      {
+        "if": {
+          "properties": { "input_type": { "enum": ["fastq", "fq"] } }
+        },
+        "then": {
+          "required": ["fastq_1", "fastq_2"]
+        }
+      },
+      {
+        "if": {
+          "properties": { "input_type": { "const": "bam" } }
+        },
+        "then": {
+          "required": ["bam"]
+        }
+      },
+      {
+        "if": {
+          "properties": { "input_type": { "const": "cram" } }
+        },
+        "then": {
+          "required": ["cram"]
+        }
+      }
+    ]
+  }
+}

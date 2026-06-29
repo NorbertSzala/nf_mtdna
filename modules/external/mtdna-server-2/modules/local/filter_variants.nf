@@ -1,9 +1,11 @@
 process FILTER_VARIANTS {
 
     //publishDir "${params.mtdnaserver_output}", mode: 'copy'
-
+    label 'process_single'
+    
     input:
     tuple path(vcf_file), path(vcf_file_idx), val(method)
+
 
     output:
     path("${vcf_file.baseName}.${method}.filtered.txt"), emit: combined_methods_ch
@@ -12,6 +14,8 @@ process FILTER_VARIANTS {
     def vcf_name = "${vcf_file}".replaceAll('.vcf.gz', '')
 
     """
+    set -euo pipefail
+    
     echo -e "ID\tFilter\tPos\tRef\tVariant\tVariantLevel\tMeanBaseQuality\tCoverage\tGT" \
         > ${vcf_file.baseName}.${method}.txt
 

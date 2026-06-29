@@ -20,21 +20,12 @@ groupBy = /opt/conda/bin/bedtools groupby
 bg2bw = /opt/conda/bin/bedGraphToBigWig
 
 #DATABASES
-<<<<<<< HEAD
-hsindex = genome/giab38
-faindex = genome/giab38.fa.fai
-lastindex = genome/mt_GRCH38
-mtfaindex = genome/mt_GRCH38.fa.fai
-gsize = genome/giab38.size
-MT_fasta = genome/mt_GRCH38.fa
-=======
 hsindex = /ngs/norbert/try_giab/giab38
 faindex = /ngs/norbert/try_giab/giab38.fa.fai
 lastindex = /ngs/norbert/try_giab/mt
 mtfaindex = /ngs/norbert/try_giab/mt.fa.fai
 gsize = /ngs/norbert/try_giab/giab38.size
 MT_fasta = /ngs/norbert/try_giab/mt.fa
->>>>>>> feature/nf-mtdna-pipeline-validation
 
 #COMPUTATION
 threads = 10
@@ -67,11 +58,7 @@ split_distance_threshold = 5 #THE MAXIMUM LENGTH OF UNMAPPED DISTANCE BETWEEN TW
 dna = yes
 enriched = yes #IF THE SEQUENCING IS MITOCHONDRIAL DNA ENRICHED THEN SKIP THE INITIAL NUCLEAR GENOME ALIGNMENT STEP
 nu_mt = no #MAPPING TO NUCLEAR AND MITOCHONDRIAL GENOME WITH HISAT2 - my suggestion, choose yes only if data is not enriched - contain both mtDNA and nt DNA
-<<<<<<< HEAD
-rmtmp = yes #REMOVE TEMPORARY FILES
-=======
 rmtmp = no #REMOVE TEMPORARY FILES
->>>>>>> feature/nf-mtdna-pipeline-validation
 o_mt = yes #MITOCHONDRIAL READ EXTRACTION AND REMAPPING TO ONLY MITOCHONDRIAL GENOME WITH LASTAL
 i_del = yes #IDENTIFICATION AND CLUSTERING OF DELETIONS/DUPLICATIONS
 cn_mt = no #ESTIMATION OF MT DNA COPY NUMBER (WORKS ONLY IF SAMPLES ARE NOT ENRICHED FOR MT DNA AND "nu_mt" AS WELL AS "o_mt" STEPS ARE RUNNING)

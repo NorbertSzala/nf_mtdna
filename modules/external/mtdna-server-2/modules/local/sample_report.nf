@@ -1,5 +1,7 @@
 process SAMPLE_REPORT {
 
+    label 'process_medium'
+    
     publishDir "${params.mtdnaserver_output_reports}/samples", mode: 'copy'
 
     input:
